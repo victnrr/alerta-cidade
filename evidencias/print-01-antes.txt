@@ -1,0 +1,63 @@
+$ date
+Sat Nov 28 15:05:41 -03 2026
+$ echo '# denunciaController.js na versão ORIGINAL (antes da correção)'; node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --verbose tests/integration/listagem.test.js -t 'CT-012 \['
+# denunciaController.js na versão ORIGINAL (antes da correção)
+FAIL tests/integration/listagem.test.js
+  CT-012 [RF06] Filtro de denúncias por status
+    ✕ denúncia recém-criada aparece no filtro status=ABERTO (40 ms)
+    ✓ após o admin alterar para RESOLVIDO, aparece em status=RESOLVIDO e sai de status=ABERTO (16 ms)
+    ✕ denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO (41 ms)
+  AT-08 [RF06] Filtros de categoria, busca textual e paginação
+    ○ skipped filtro por categoria retorna apenas a categoria pedida
+    ○ skipped busca é case-insensitive e considera o campo local
+    ○ skipped pageSize=0 → HTTP 400 (valor-limite)
+    ○ skipped pageSize=1 → HTTP 200 (valor-limite)
+    ○ skipped pageSize=100 → HTTP 200 (valor-limite)
+    ○ skipped pageSize=101 → HTTP 400 (valor-limite)
+    ○ skipped ordenação padrão é da mais recente para a mais antiga
+    ○ skipped status inválido na query → 400
+  CT-012b [RF06/RF05] Testes acrescentados após a correção do status
+    ○ skipped API devolve o status sempre no formato do enum documentado (maiúsculas)
+    ○ skipped registro legado gravado em maiúsculas continua aparecendo no filtro
+    ○ skipped autor confirma resolução com status gravado como "RESOLVIDO"
+    ○ skipped autor confirma resolução com status gravado como "resolvido"
+
+  ● CT-012 [RF06] Filtro de denúncias por status › denúncia recém-criada aparece no filtro status=ABERTO
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      19 |     const res = await listar({ status: 'ABERTO' });
+      20 |     expect(res.status).toBe(200);
+    > 21 |     expect(res.body.total).toBe(1);
+         |                            ^
+      22 |     expect(res.body.denuncias.map(d => d.id)).toEqual([criada.body.denuncia.id]);
+      23 |   });
+      24 |
+
+      at Object.toBe (tests/integration/listagem.test.js:21:28)
+
+  ● CT-012 [RF06] Filtro de denúncias por status › denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      39 |     await request(app).patch(url).set(auth(contas.admin)).send({ status: 'ABERTO' });
+      40 |
+    > 41 |     expect((await listar({ status: 'ABERTO' })).body.total).toBe(2);
+         |                                                             ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toBe (tests/integration/listagem.test.js:41:61)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 12 skipped, 1 passed, 15 total
+Snapshots:   0 total
+Time:        0.525 s, estimated 1 s
+Ran all test suites matching /tests\/integration\/listagem.test.js/i with tests matching "CT-012 \[".

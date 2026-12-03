@@ -1,0 +1,316 @@
+
+> alertacidade-backend@1.0.0 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --verbose
+
+POST /api/denuncias 201 7.050 ms - 597
+GET /api/denuncias?status=ABERTO 200 1.143 ms - 49
+POST /api/denuncias 201 1.368 ms - 597
+PATCH /api/denuncias/2174b832-4814-4a75-a604-3af8ce72df37/status 200 0.836 ms - 653
+GET /api/denuncias?status=RESOLVIDO 200 0.484 ms - 636
+GET /api/denuncias?status=ABERTO 200 0.526 ms - 49
+POST /api/denuncias 201 0.986 ms - 597
+POST /api/denuncias 201 0.678 ms - 578
+PATCH /api/denuncias/a58c8b3b-399b-4909-891e-75a17e00c853/status 200 0.500 ms - 654
+PATCH /api/denuncias/a58c8b3b-399b-4909-891e-75a17e00c853/status 200 0.292 ms - 650
+GET /api/denuncias?status=ABERTO 200 0.340 ms - 633
+POST /api/denuncias 201 0.806 ms - 597
+POST /api/denuncias 201 0.737 ms - 567
+POST /api/denuncias 201 0.752 ms - 565
+GET /api/denuncias?category=ILUMINACAO 200 0.386 ms - 603
+POST /api/denuncias 201 0.647 ms - 597
+POST /api/denuncias 201 0.796 ms - 567
+POST /api/denuncias 201 0.638 ms - 565
+GET /api/denuncias?search=ac%C3%A1cias 200 0.388 ms - 603
+POST /api/denuncias 201 0.541 ms - 597
+POST /api/denuncias 201 0.513 ms - 567
+POST /api/denuncias 201 0.498 ms - 565
+GET /api/denuncias?pageSize=0 400 1.175 ms - 127
+POST /api/denuncias 201 0.568 ms - 597
+POST /api/denuncias 201 0.577 ms - 567
+POST /api/denuncias 201 0.464 ms - 565
+GET /api/denuncias?pageSize=1 200 0.410 ms - 600
+POST /api/denuncias 201 0.494 ms - 597
+POST /api/denuncias 201 0.481 ms - 567
+POST /api/denuncias 201 0.510 ms - 565
+GET /api/denuncias?pageSize=100 200 0.347 ms - 1742
+POST /api/denuncias 201 0.569 ms - 597
+POST /api/denuncias 201 0.547 ms - 567
+POST /api/denuncias 201 0.594 ms - 565
+GET /api/denuncias?pageSize=101 400 0.437 ms - 126
+POST /api/denuncias 201 0.531 ms - 597
+POST /api/denuncias 201 0.596 ms - 567
+POST /api/denuncias 201 0.605 ms - 565
+GET /api/denuncias 200 0.313 ms - 1741
+POST /api/denuncias 201 0.545 ms - 597
+POST /api/denuncias 201 0.601 ms - 567
+POST /api/denuncias 201 0.599 ms - 565
+GET /api/denuncias?status=QUALQUER 400 0.383 ms - 204
+FAIL tests/integration/listagem.test.js
+  CT-012 [RF06] Filtro de denúncias por status
+    ✕ denúncia recém-criada aparece no filtro status=ABERTO (38 ms)
+    ✓ após o admin alterar para RESOLVIDO, aparece em status=RESOLVIDO e sai de status=ABERTO (22 ms)
+    ✕ denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO (14 ms)
+  AT-08 [RF06] Filtros de categoria, busca textual e paginação
+    ✓ filtro por categoria retorna apenas a categoria pedida (9 ms)
+    ✓ busca é case-insensitive e considera o campo local (8 ms)
+    ✓ pageSize=0 → HTTP 400 (valor-limite) (9 ms)
+    ✓ pageSize=1 → HTTP 200 (valor-limite) (7 ms)
+    ✓ pageSize=100 → HTTP 200 (valor-limite) (7 ms)
+    ✓ pageSize=101 → HTTP 400 (valor-limite) (8 ms)
+    ✓ ordenação padrão é da mais recente para a mais antiga (8 ms)
+    ✓ status inválido na query → 400 (8 ms)
+
+  ● CT-012 [RF06] Filtro de denúncias por status › denúncia recém-criada aparece no filtro status=ABERTO
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      19 |     const res = await listar({ status: 'ABERTO' });
+      20 |     expect(res.status).toBe(200);
+    > 21 |     expect(res.body.total).toBe(1);
+         |                            ^
+      22 |     expect(res.body.denuncias.map(d => d.id)).toEqual([criada.body.denuncia.id]);
+      23 |   });
+      24 |
+
+      at Object.toBe (tests/integration/listagem.test.js:21:28)
+
+  ● CT-012 [RF06] Filtro de denúncias por status › denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      39 |     await request(app).patch(url).set(auth(contas.admin)).send({ status: 'ABERTO' });
+      40 |
+    > 41 |     expect((await listar({ status: 'ABERTO' })).body.total).toBe(2);
+         |                                                             ^
+      42 |   });
+      43 | });
+      44 |
+
+      at Object.toBe (tests/integration/listagem.test.js:41:61)
+
+POST /api/denuncias 201 6.251 ms - 597
+POST /api/denuncias 201 1.369 ms - 604
+POST /api/denuncias 400 1.658 ms - 128
+POST /api/denuncias 201 0.744 ms - 566
+POST /api/denuncias 201 1.177 ms - 653
+POST /api/denuncias 400 0.921 ms - 128
+POST /api/denuncias 201 0.707 ms - 599
+POST /api/denuncias 400 0.891 ms - 158
+POST /api/denuncias 400 1.128 ms - 158
+POST /api/denuncias 201 0.735 ms - 597
+POST /api/denuncias 201 0.595 ms - 599
+POST /api/denuncias 403 0.397 ms - 66
+POST /api/denuncias 403 0.229 ms - 66
+POST /api/denuncias 401 0.329 ms - 44
+(node:657) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+POST /api/denuncias 201 101.295 ms - 739
+POST /api/denuncias 400 28.069 ms - 42
+POST /api/denuncias 201 50.068 ms - 739
+POST /api/denuncias 400 52.466 ms - 48
+POST /api/denuncias 400 4.127 ms - 83
+POST /api/denuncias 400 2.250 ms - 83
+POST /api/denuncias 201 61.183 ms - 739
+POST /api/denuncias 400 1.901 ms - 128
+POST /api/denuncias 201 0.781 ms - 594
+POST /api/denuncias 400 0.723 ms - 124
+POST /api/denuncias 400 0.760 ms - 134
+PASS tests/integration/denuncia-criacao.test.js
+  CT-003 [RF02] Cidadão registra denúncia válida
+    ✓ retorna 201, autor correto, status inicial "Aberto" e não validada (18 ms)
+    ✓ coordenadas válidas são persistidas como números (5 ms)
+  CT-004 [RF02] Título — valor-limite pela API
+    ✓ título com 2 caracteres → HTTP 400 (4 ms)
+    ✓ título com 3 caracteres → HTTP 201 (3 ms)
+    ✓ título com 90 caracteres → HTTP 201 (4 ms)
+    ✓ título com 91 caracteres → HTTP 400 (3 ms)
+  CT-005 [RF02] Categoria — particionamento de equivalência pela API
+    ✓ categoria "SEMAFORO" → HTTP 201 (3 ms)
+    ✓ categoria "ENCHENTE" → HTTP 400 (9 ms)
+    ✓ categoria "" → HTTP 400 (8 ms)
+  CT-006 [RF02/RN02] Somente CIDADÃO e SUPERADMIN registram denúncias
+    ✓ papel cidadao → HTTP 201 (3 ms)
+    ✓ papel superadmin → HTTP 201 (2 ms)
+    ✓ papel moderador → HTTP 403 (2 ms)
+    ✓ papel admin → HTTP 403 (1 ms)
+    ✓ sem autenticação → 401 e nada é gravado (2 ms)
+  CT-007 [RF02/RN03] Mídia — valor-limite de tamanho da imagem (8 MB) e duração do vídeo (180 s)
+    ✓ imagem com exatamente 8 MB é aceita (209 ms)
+    ✓ imagem com 8 MB + 1 byte é rejeitada (66 ms)
+    ✓ vídeo com 180 s (limite) é aceito (115 ms)
+    ✓ vídeo com 181 s (limite + 1) é rejeitado (116 ms)
+  CT-008 [RNF02] Arquivo com conteúdo falso é rejeitado sem deixar resíduos
+    ✓ texto enviado como image/jpeg → 400, nada no Storage, nada em uploads/ (8 ms)
+    ✓ vídeo declarado como imagem (tipo declarado ≠ tipo real) → 400 (69 ms)
+    ✓ após upload aceito, o arquivo temporário local também é removido (65 ms)
+    ✓ falha de validação de texto após upload remove o arquivo salvo (5 ms)
+  CT-014 [RF02/RN07] Coordenadas pela API
+    ✓ {"latitude":"90","longitude":"180"} → HTTP 201 (3 ms)
+    ✓ {"latitude":"90.0001","longitude":"0"} → HTTP 400 (3 ms)
+    ✓ {"latitude":"-1.45"} → HTTP 400 (2 ms)
+
+POST /api/denuncias 201 5.902 ms - 597
+POST /api/denuncias/5f8c92e1-805a-4b7f-978f-7fc5885cd9e0/validate 200 1.046 ms - 649
+POST /api/denuncias 201 1.096 ms - 597
+POST /api/denuncias/0149cd8f-36a3-4156-9f49-1ff52228aa71/remove 200 0.385 ms - 649
+GET /api/denuncias 200 2.191 ms - 49
+GET /api/denuncias/0149cd8f-36a3-4156-9f49-1ff52228aa71 404 0.848 ms - 38
+POST /api/denuncias 201 0.953 ms - 597
+POST /api/denuncias/67429e97-73b0-4b12-9d80-8196ecc85b7d/validate 403 0.408 ms - 68
+POST /api/denuncias 201 0.762 ms - 597
+POST /api/denuncias/00dec492-283b-4e73-ae65-ffa2a297884c/validate 403 0.297 ms - 68
+POST /api/denuncias 201 0.796 ms - 597
+POST /api/denuncias/7d1b2c3e-4f50-4a6b-8c7d-9e0f1a2b3c4d/validate 404 0.404 ms - 37
+POST /api/denuncias 201 0.923 ms - 597
+PATCH /api/denuncias/73a4e683-38da-4588-a2ce-6924f3c9b5a7/status 200 0.359 ms - 656
+GET /api/denuncias/73a4e683-38da-4588-a2ce-6924f3c9b5a7 200 0.376 ms - 617
+POST /api/denuncias 201 0.616 ms - 597
+PATCH /api/denuncias/40731a08-3772-4de1-90bd-eaffdcc39349/status 400 0.899 ms - 163
+POST /api/denuncias 201 0.730 ms - 597
+PATCH /api/denuncias/c7ef91d1-d0ff-48ab-ac81-092590b1eae6/status 403 0.217 ms - 64
+POST /api/denuncias 201 0.765 ms - 597
+POST /api/denuncias 201 0.540 ms - 599
+PATCH /api/denuncias/f5301573-79a0-4a3f-848e-8baf40fb0a97/status 200 0.239 ms - 654
+POST /api/denuncias 201 0.501 ms - 597
+PATCH /api/denuncias/76009694-e3d1-4b9b-8626-c57ad7e61650/status 200 0.294 ms - 653
+POST /api/denuncias/76009694-e3d1-4b9b-8626-c57ad7e61650/confirm-resolved 200 0.315 ms - 652
+POST /api/denuncias 201 0.485 ms - 597
+POST /api/denuncias/d1a0937c-bd76-4887-bbea-547c6ad5a81e/confirm-resolved 400 0.266 ms - 83
+POST /api/denuncias 201 0.546 ms - 597
+PATCH /api/denuncias/e9eb61da-6047-47d6-9f33-5511c280b267/status 200 0.304 ms - 653
+POST /api/denuncias/e9eb61da-6047-47d6-9f33-5511c280b267/confirm-resolved 403 0.277 ms - 69
+PASS tests/integration/gestao-denuncia.test.js
+  CT-009 [RF03/RN04] Moderação: validar e remover denúncia
+    ✓ moderador valida → validated = true e autor é notificado (27 ms)
+    ✓ moderador remove → some da listagem e o detalhe retorna 404 (remoção lógica) (19 ms)
+    ✓ papel cidadao não pode moderar → 403 (7 ms)
+    ✓ papel admin não pode moderar → 403 (4 ms)
+    ✓ validar denúncia inexistente → 404 (4 ms)
+  CT-010 [RF04/RN05] Administração altera status e o autor é notificado
+    ✓ admin altera para EM_ANDAMENTO → 200 e notificação com o rótulo do status (11 ms)
+    ✓ status fora do domínio ("CONCLUIDO") → 400 e status inalterado (5 ms)
+    ✓ moderador não altera status → 403 (3 ms)
+    ✓ superadmin que é autor da própria denúncia não recebe notificação de si mesmo (6 ms)
+  CT-011 [RF05/RN06] Somente o autor confirma a resolução, e só se status = RESOLVIDO
+    ✓ autor confirma denúncia RESOLVIDA → 200 e confirmed_resolved = true (5 ms)
+    ✓ autor tenta confirmar denúncia ainda ABERTA → 400 (9 ms)
+    ✓ outro cidadão tenta confirmar → 403 (5 ms)
+
+POST /api/auth/register 201 2.496 ms - 233
+POST /api/auth/register 201 0.502 ms - 228
+POST /api/auth/register 201 0.407 ms - 224
+POST /api/auth/register 409 0.573 ms - 49
+POST /api/auth/register 400 0.836 ms - 124
+POST /api/auth/register 201 0.404 ms - 233
+POST /api/auth/register 201 0.447 ms - 234
+POST /api/auth/register 400 0.655 ms - 128
+GET /api/auth/me 401 0.541 ms - 44
+GET /api/auth/me 401 0.304 ms - 40
+GET /api/auth/me 401 0.317 ms - 44
+GET /api/auth/me 200 0.413 ms - 129
+GET /api/users 403 0.421 ms - 57
+GET /api/users 403 0.364 ms - 57
+PATCH /api/users/85576941-8ed2-40d0-a77c-5e77ca1cd7ce/role 200 0.790 ms - 171
+GET /api/users 200 0.517 ms - 777
+PATCH /api/users/fa0cd1d0-a466-40cf-8e70-217c9b78007a/role 400 0.414 ms - 55
+PASS tests/integration/cadastro-seguranca.test.js
+  CT-001 [RF01/RN01] Cadastro válido cria conta sempre como CIDADÃO
+    ✓ cadastro com dados válidos retorna 201, token e papel "cidadao" (22 ms)
+    ✓ campo "role" enviado no corpo é ignorado (não há elevação de privilégio) (3 ms)
+    ✓ e-mail já cadastrado retorna 409 (5 ms)
+  CT-002 [RF01] Cadastro — valor-limite da senha pela API
+    ✓ senha com 5 caracteres → HTTP 400 (3 ms)
+    ✓ senha com 6 caracteres → HTTP 201 (2 ms)
+    ✓ senha com 72 caracteres → HTTP 201 (2 ms)
+    ✓ senha com 73 caracteres → HTTP 400 (3 ms)
+  CT-013 [RNF01] Rotas protegidas exigem token válido e papel atual do banco
+    ✓ sem cabeçalho Authorization → 401 (3 ms)
+    ✓ token inválido → 401 (2 ms)
+    ✓ esquema diferente de Bearer → 401 (2 ms)
+    ✓ /auth/me com token válido devolve perfil sem dados sensíveis (3 ms)
+    ✓ rota de SUPERADMIN acessada por ADMIN → 403 (1 ms)
+    ✓ promoção de papel passa a valer na requisição seguinte (papel lido do banco) (6 ms)
+    ✓ SUPERADMIN não pode alterar o próprio papel → 400 (2 ms)
+
+PASS tests/unit/validators.test.js
+  AT-01 [RF01/CT-002] Senha do cadastro — análise de valor-limite (6 a 72 caracteres)
+    ✓ senha com 5 caracteres → aceita = false (2 ms)
+    ✓ senha com 6 caracteres → aceita = true (1 ms)
+    ✓ senha com 7 caracteres → aceita = true
+    ✓ senha com 71 caracteres → aceita = true
+    ✓ senha com 72 caracteres → aceita = true (1 ms)
+    ✓ senha com 73 caracteres → aceita = false
+    ✓ nome com 1 caractere (após trim) é rejeitado; com 2 é aceito (1 ms)
+    ✓ e-mail sem domínio é rejeitado (classe inválida)
+  AT-02 [RF02/CT-004] Título e descrição da denúncia — análise de valor-limite
+    ✓ título com 2 caracteres → aceito = false (1 ms)
+    ✓ título com 3 caracteres → aceito = true
+    ✓ título com 4 caracteres → aceito = true
+    ✓ título com 89 caracteres → aceito = true (1 ms)
+    ✓ título com 90 caracteres → aceito = true
+    ✓ título com 91 caracteres → aceito = false
+    ✓ descrição com 2 caracteres → aceita = false
+    ✓ descrição com 3 caracteres → aceita = true (1 ms)
+    ✓ descrição com 600 caracteres → aceita = true
+    ✓ descrição com 601 caracteres → aceita = false
+    ✓ título composto apenas por espaços é rejeitado (trim antes do limite)
+  AT-03 [RF02/CT-005] Categoria — particionamento de equivalência
+    ✓ classe válida: BURACO é aceita
+    ✓ classe válida: ILUMINACAO é aceita
+    ✓ classe válida: SEMAFORO é aceita
+    ✓ classe válida: LIXO é aceita
+    ✓ classe válida: SEGURANCA é aceita
+    ✓ classe inválida (fora do domínio): "ENCHENTE" é rejeitada (1 ms)
+    ✓ classe inválida (vazia): "" é rejeitada
+    ✓ classe inválida (minúsculas): "buraco" é rejeitada
+    ✓ categoria ausente é rejeitada (1 ms)
+  AT-04 [RF02/CT-014] Coordenadas — valor-limite e regra "informadas juntas"
+    ✓ latitude -90 e longitude 0 → aceito = true
+    ✓ latitude 90 e longitude 0 → aceito = true
+    ✓ latitude -90.0001 e longitude 0 → aceito = false
+    ✓ latitude 90.0001 e longitude 0 → aceito = false
+    ✓ latitude 0 e longitude -180 → aceito = true
+    ✓ latitude 0 e longitude 180 → aceito = true
+    ✓ latitude 0 e longitude -180.0001 → aceito = false (1 ms)
+    ✓ latitude 0 e longitude 180.0001 → aceito = false
+    ✓ latitude sem longitude é rejeitada com mensagem específica
+    ✓ coordenadas vazias ("") equivalem a ausentes e são aceitas
+    ✓ coordenada não numérica é rejeitada (1 ms)
+  AT-05 [RF04/CT-010] Status — particionamento de equivalência
+    ✓ status válido ABERTO é aceito
+    ✓ status válido EM_ANALISE é aceito
+    ✓ status válido EM_ANDAMENTO é aceito
+    ✓ status válido RESOLVIDO é aceito
+    ✓ status válido REJEITADO é aceito
+    ✓ status inválido "CONCLUIDO" é rejeitado
+    ✓ status inválido "" é rejeitado (1 ms)
+    ✓ status inválido "resolvido" é rejeitado
+    ✓ identificador que não é UUID é rejeitado
+
+PASS tests/unit/regras.test.js
+  AT-06 [RNF01/RN02] Autorização por papel — particionamento de equivalência
+    ✓ papel permitido "cidadao" segue para o próximo middleware (3 ms)
+    ✓ papel permitido "superadmin" segue para o próximo middleware
+    ✓ papel permitido "CIDADAO" segue para o próximo middleware
+    ✓ papel permitido "SuperAdmin" segue para o próximo middleware
+    ✓ papel não permitido "moderador" gera 403 (1 ms)
+    ✓ papel não permitido "admin" gera 403
+    ✓ papel não permitido "" gera 403
+    ✓ papel não permitido "undefined" gera 403
+    ✓ requisição sem usuário autenticado gera 401
+  AT-07 [RF04/RN05] Notificação ao autor, exceto quando ele mesmo executa a ação
+    ✓ ação de outra pessoa gera exatamente uma notificação para o autor (2 ms)
+    ✓ ação do próprio autor não gera notificação
+    ✓ destinatário ausente não gera notificação
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       2 failed, 120 passed, 122 total
+Snapshots:   0 total
+Time:        2.081 s, estimated 4 s
+Ran all test suites.

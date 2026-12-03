@@ -1,0 +1,40 @@
+# Sobe o AlertaCidade localmente com um único comando:
+#   docker compose up --build
+#
+# - backend:  API Node.js/Express (porta 3333), com ffmpeg/ffprobe na imagem
+# - frontend: arquivos estáticos do front-end servidos por um nginx (porta 8080)
+#
+# O banco (PostgreSQL), a autenticação e o armazenamento de mídia ficam no
+# Supabase, como em produção — por isso não há serviço de banco aqui. O
+# schema do Prisma depende do schema "auth" do Supabase, então um PostgreSQL
+# local vazio não serviria.
+#
+# Antes de subir: copie .env.example para .env e preencha com os dados do
+# seu projeto Supabase (Project Settings > API e Database).
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3333
+      NODE_ENV: production
+      CORS_ORIGIN: "http://localhost:8080"
+    ports:
+      - "3333:3333"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3333/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"

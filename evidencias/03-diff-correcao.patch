@@ -1,0 +1,60 @@
+diff --git a/backend/src/controllers/denunciaController.js b/backend/src/controllers/denunciaController.js
+index 052d02b..5fa3858 100644
+--- a/backend/src/controllers/denunciaController.js
++++ b/backend/src/controllers/denunciaController.js
+@@ -12,6 +12,18 @@ const {
+ const { getVideoDurationSeconds } = require('../utils/videoDuration');
+ const { notifyUnlessSelf } = require('../services/notificationService');
+ 
++// O banco grava o status em minúsculas (default "aberto" em schema.prisma),
++// enquanto a API expõe o enum em maiúsculas (ABERTO, RESOLVIDO...). Estas
++// funções concentram a conversão para que gravação, filtro e comparação usem
++// sempre a mesma representação — mesma estratégia já adotada para a categoria.
++function toDbStatus(status) {
++  return String(status || '').toLowerCase();
++}
++
++function toApiStatus(status) {
++  return String(status || '').toUpperCase();
++}
++
+ const STATUS_LABELS = {
+   ABERTO: 'Aberto',
+   EM_ANALISE: 'Em análise',
+@@ -79,7 +91,7 @@ function serializeDenuncia(d, likedByMe) {
+     location: d.location,
+     latitude: d.latitude,
+     longitude: d.longitude,
+-    status: d.status,
++    status: toApiStatus(d.status),
+     validated: d.validated,
+     removed: d.removido,
+     confirmedResolved: d.confirmed_resolved,
+@@ -135,7 +147,8 @@ async function list(req, res) {
+     removido: false,
+ 
+     ...(category ? { category: category.toLowerCase() } : {}),
+-    ...(status ? { status } : {}),
++    // aceita também registros antigos gravados em maiúsculas antes da correção
++    ...(status ? { status: { in: [toDbStatus(status), status] } } : {}),
+ 
+     ...(search
+       ? {
+@@ -513,7 +526,7 @@ async function setStatus(req, res) {
+   const denuncia = await prisma.denuncia.update({
+     where: { id },
+     data: {
+-      status,
++      status: toDbStatus(status),
+     },
+   });
+ 
+@@ -585,7 +598,7 @@ async function confirmResolved(req, res) {
+     );
+   }
+ 
+-  if (denuncia.status !== 'RESOLVIDO') {
++  if (toApiStatus(denuncia.status) !== 'RESOLVIDO') {
+     throw ApiError.badRequest(
+       'A denúncia ainda não foi marcada como resolvida pela administração.'
+     );

@@ -1,0 +1,169 @@
+$ date
+Sat Nov 28 15:05:47 -03 2026
+$ node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --verbose 2>&1 | grep -vE 'ExperimentalWarning|trace-warnings'
+PASS tests/integration/denuncia-criacao.test.js
+  CT-003 [RF02] Cidadão registra denúncia válida
+    ✓ retorna 201, autor correto, status inicial "Aberto" e não validada (34 ms)
+    ✓ coordenadas válidas são persistidas como números (7 ms)
+  CT-004 [RF02] Título — valor-limite pela API
+    ✓ título com 2 caracteres → HTTP 400 (4 ms)
+    ✓ título com 3 caracteres → HTTP 201 (3 ms)
+    ✓ título com 90 caracteres → HTTP 201 (7 ms)
+    ✓ título com 91 caracteres → HTTP 400 (3 ms)
+  CT-005 [RF02] Categoria — particionamento de equivalência pela API
+    ✓ categoria "SEMAFORO" → HTTP 201 (2 ms)
+    ✓ categoria "ENCHENTE" → HTTP 400 (3 ms)
+    ✓ categoria "" → HTTP 400 (4 ms)
+  CT-006 [RF02/RN02] Somente CIDADÃO e SUPERADMIN registram denúncias
+    ✓ papel cidadao → HTTP 201 (3 ms)
+    ✓ papel superadmin → HTTP 201 (3 ms)
+    ✓ papel moderador → HTTP 403 (3 ms)
+    ✓ papel admin → HTTP 403 (2 ms)
+    ✓ sem autenticação → 401 e nada é gravado (3 ms)
+  CT-007 [RF02/RN03] Mídia — valor-limite de tamanho da imagem (8 MB) e duração do vídeo (180 s)
+    ✓ imagem com exatamente 8 MB é aceita (192 ms)
+    ✓ imagem com 8 MB + 1 byte é rejeitada (58 ms)
+    ✓ vídeo com 180 s (limite) é aceito (122 ms)
+    ✓ vídeo com 181 s (limite + 1) é rejeitado (130 ms)
+  CT-008 [RNF02] Arquivo com conteúdo falso é rejeitado sem deixar resíduos
+    ✓ texto enviado como image/jpeg → 400, nada no Storage, nada em uploads/ (8 ms)
+    ✓ vídeo declarado como imagem (tipo declarado ≠ tipo real) → 400 (61 ms)
+    ✓ após upload aceito, o arquivo temporário local também é removido (56 ms)
+    ✓ falha de validação de texto após upload remove o arquivo salvo (5 ms)
+  CT-014 [RF02/RN07] Coordenadas pela API
+    ✓ {"latitude":"90","longitude":"180"} → HTTP 201 (3 ms)
+    ✓ {"latitude":"90.0001","longitude":"0"} → HTTP 400 (3 ms)
+    ✓ {"latitude":"-1.45"} → HTTP 400 (3 ms)
+
+PASS tests/integration/listagem.test.js
+  CT-012 [RF06] Filtro de denúncias por status
+    ✓ denúncia recém-criada aparece no filtro status=ABERTO (26 ms)
+    ✓ após o admin alterar para RESOLVIDO, aparece em status=RESOLVIDO e sai de status=ABERTO (14 ms)
+    ✓ denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO (12 ms)
+  AT-08 [RF06] Filtros de categoria, busca textual e paginação
+    ✓ filtro por categoria retorna apenas a categoria pedida (8 ms)
+    ✓ busca é case-insensitive e considera o campo local (8 ms)
+    ✓ pageSize=0 → HTTP 400 (valor-limite) (8 ms)
+    ✓ pageSize=1 → HTTP 200 (valor-limite) (6 ms)
+    ✓ pageSize=100 → HTTP 200 (valor-limite) (11 ms)
+    ✓ pageSize=101 → HTTP 400 (valor-limite) (8 ms)
+    ✓ ordenação padrão é da mais recente para a mais antiga (8 ms)
+    ✓ status inválido na query → 400 (7 ms)
+  CT-012b [RF06/RF05] Testes acrescentados após a correção do status
+    ✓ API devolve o status sempre no formato do enum documentado (maiúsculas) (4 ms)
+    ✓ registro legado gravado em maiúsculas continua aparecendo no filtro (3 ms)
+    ✓ autor confirma resolução com status gravado como "RESOLVIDO" (4 ms)
+    ✓ autor confirma resolução com status gravado como "resolvido" (6 ms)
+
+PASS tests/integration/gestao-denuncia.test.js
+  CT-009 [RF03/RN04] Moderação: validar e remover denúncia
+    ✓ moderador valida → validated = true e autor é notificado (25 ms)
+    ✓ moderador remove → some da listagem e o detalhe retorna 404 (remoção lógica) (9 ms)
+    ✓ papel cidadao não pode moderar → 403 (4 ms)
+    ✓ papel admin não pode moderar → 403 (5 ms)
+    ✓ validar denúncia inexistente → 404 (4 ms)
+  CT-010 [RF04/RN05] Administração altera status e o autor é notificado
+    ✓ admin altera para EM_ANDAMENTO → 200 e notificação com o rótulo do status (10 ms)
+    ✓ status fora do domínio ("CONCLUIDO") → 400 e status inalterado (5 ms)
+    ✓ moderador não altera status → 403 (4 ms)
+    ✓ superadmin que é autor da própria denúncia não recebe notificação de si mesmo (6 ms)
+  CT-011 [RF05/RN06] Somente o autor confirma a resolução, e só se status = RESOLVIDO
+    ✓ autor confirma denúncia RESOLVIDA → 200 e confirmed_resolved = true (6 ms)
+    ✓ autor tenta confirmar denúncia ainda ABERTA → 400 (4 ms)
+    ✓ outro cidadão tenta confirmar → 403 (10 ms)
+
+PASS tests/integration/cadastro-seguranca.test.js
+  CT-001 [RF01/RN01] Cadastro válido cria conta sempre como CIDADÃO
+    ✓ cadastro com dados válidos retorna 201, token e papel "cidadao" (19 ms)
+    ✓ campo "role" enviado no corpo é ignorado (não há elevação de privilégio) (11 ms)
+    ✓ e-mail já cadastrado retorna 409 (6 ms)
+  CT-002 [RF01] Cadastro — valor-limite da senha pela API
+    ✓ senha com 5 caracteres → HTTP 400 (3 ms)
+    ✓ senha com 6 caracteres → HTTP 201 (3 ms)
+    ✓ senha com 72 caracteres → HTTP 201 (3 ms)
+    ✓ senha com 73 caracteres → HTTP 400 (2 ms)
+  CT-013 [RNF01] Rotas protegidas exigem token válido e papel atual do banco
+    ✓ sem cabeçalho Authorization → 401 (2 ms)
+    ✓ token inválido → 401 (3 ms)
+    ✓ esquema diferente de Bearer → 401 (2 ms)
+    ✓ /auth/me com token válido devolve perfil sem dados sensíveis (3 ms)
+    ✓ rota de SUPERADMIN acessada por ADMIN → 403 (2 ms)
+    ✓ promoção de papel passa a valer na requisição seguinte (papel lido do banco) (8 ms)
+    ✓ SUPERADMIN não pode alterar o próprio papel → 400 (3 ms)
+
+PASS tests/unit/validators.test.js
+  AT-01 [RF01/CT-002] Senha do cadastro — análise de valor-limite (6 a 72 caracteres)
+    ✓ senha com 5 caracteres → aceita = false (2 ms)
+    ✓ senha com 6 caracteres → aceita = true (1 ms)
+    ✓ senha com 7 caracteres → aceita = true (1 ms)
+    ✓ senha com 71 caracteres → aceita = true
+    ✓ senha com 72 caracteres → aceita = true
+    ✓ senha com 73 caracteres → aceita = false (1 ms)
+    ✓ nome com 1 caractere (após trim) é rejeitado; com 2 é aceito
+    ✓ e-mail sem domínio é rejeitado (classe inválida) (1 ms)
+  AT-02 [RF02/CT-004] Título e descrição da denúncia — análise de valor-limite
+    ✓ título com 2 caracteres → aceito = false (1 ms)
+    ✓ título com 3 caracteres → aceito = true
+    ✓ título com 4 caracteres → aceito = true
+    ✓ título com 89 caracteres → aceito = true
+    ✓ título com 90 caracteres → aceito = true
+    ✓ título com 91 caracteres → aceito = false
+    ✓ descrição com 2 caracteres → aceita = false (1 ms)
+    ✓ descrição com 3 caracteres → aceita = true
+    ✓ descrição com 600 caracteres → aceita = true
+    ✓ descrição com 601 caracteres → aceita = false
+    ✓ título composto apenas por espaços é rejeitado (trim antes do limite)
+  AT-03 [RF02/CT-005] Categoria — particionamento de equivalência
+    ✓ classe válida: BURACO é aceita (1 ms)
+    ✓ classe válida: ILUMINACAO é aceita
+    ✓ classe válida: SEMAFORO é aceita
+    ✓ classe válida: LIXO é aceita
+    ✓ classe válida: SEGURANCA é aceita (1 ms)
+    ✓ classe inválida (fora do domínio): "ENCHENTE" é rejeitada
+    ✓ classe inválida (vazia): "" é rejeitada
+    ✓ classe inválida (minúsculas): "buraco" é rejeitada (1 ms)
+    ✓ categoria ausente é rejeitada
+  AT-04 [RF02/CT-014] Coordenadas — valor-limite e regra "informadas juntas"
+    ✓ latitude -90 e longitude 0 → aceito = true
+    ✓ latitude 90 e longitude 0 → aceito = true (1 ms)
+    ✓ latitude -90.0001 e longitude 0 → aceito = false
+    ✓ latitude 90.0001 e longitude 0 → aceito = false
+    ✓ latitude 0 e longitude -180 → aceito = true
+    ✓ latitude 0 e longitude 180 → aceito = true
+    ✓ latitude 0 e longitude -180.0001 → aceito = false (1 ms)
+    ✓ latitude 0 e longitude 180.0001 → aceito = false
+    ✓ latitude sem longitude é rejeitada com mensagem específica (1 ms)
+    ✓ coordenadas vazias ("") equivalem a ausentes e são aceitas
+    ✓ coordenada não numérica é rejeitada
+  AT-05 [RF04/CT-010] Status — particionamento de equivalência
+    ✓ status válido ABERTO é aceito (1 ms)
+    ✓ status válido EM_ANALISE é aceito
+    ✓ status válido EM_ANDAMENTO é aceito
+    ✓ status válido RESOLVIDO é aceito
+    ✓ status válido REJEITADO é aceito (1 ms)
+    ✓ status inválido "CONCLUIDO" é rejeitado
+    ✓ status inválido "" é rejeitado
+    ✓ status inválido "resolvido" é rejeitado
+    ✓ identificador que não é UUID é rejeitado
+
+PASS tests/unit/regras.test.js
+  AT-06 [RNF01/RN02] Autorização por papel — particionamento de equivalência
+    ✓ papel permitido "cidadao" segue para o próximo middleware (3 ms)
+    ✓ papel permitido "superadmin" segue para o próximo middleware
+    ✓ papel permitido "CIDADAO" segue para o próximo middleware (1 ms)
+    ✓ papel permitido "SuperAdmin" segue para o próximo middleware
+    ✓ papel não permitido "moderador" gera 403 (1 ms)
+    ✓ papel não permitido "admin" gera 403 (1 ms)
+    ✓ papel não permitido "" gera 403
+    ✓ papel não permitido "undefined" gera 403 (1 ms)
+    ✓ requisição sem usuário autenticado gera 401
+  AT-07 [RF04/RN05] Notificação ao autor, exceto quando ele mesmo executa a ação
+    ✓ ação de outra pessoa gera exatamente uma notificação para o autor (1 ms)
+    ✓ ação do próprio autor não gera notificação
+    ✓ destinatário ausente não gera notificação
+
+Test Suites: 6 passed, 6 total
+Tests:       126 passed, 126 total
+Snapshots:   0 total
+Time:        2.168 s, estimated 3 s
+Ran all test suites.

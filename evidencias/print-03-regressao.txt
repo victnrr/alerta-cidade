@@ -1,0 +1,15 @@
+$ date
+Sat Nov 28 15:07:04 -03 2026
+$ node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand 2>&1 | grep -vE 'ExperimentalWarning|trace-warnings'
+PASS tests/integration/denuncia-criacao.test.js
+PASS tests/integration/listagem.test.js
+PASS tests/integration/gestao-denuncia.test.js
+PASS tests/integration/cadastro-seguranca.test.js
+PASS tests/unit/validators.test.js
+PASS tests/unit/regras.test.js
+
+Test Suites: 6 passed, 6 total
+Tests:       126 passed, 126 total
+Snapshots:   0 total
+Time:        2.254 s, estimated 3 s
+Ran all test suites.

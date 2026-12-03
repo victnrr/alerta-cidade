@@ -1,0 +1,29 @@
+$ date
+Sat Nov 28 15:05:46 -03 2026
+$ echo '# denunciaController.js na versão CORRIGIDA'; node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --verbose tests/integration/listagem.test.js -t 'CT-012'
+# denunciaController.js na versão CORRIGIDA
+PASS tests/integration/listagem.test.js
+  CT-012 [RF06] Filtro de denúncias por status
+    ✓ denúncia recém-criada aparece no filtro status=ABERTO (36 ms)
+    ✓ após o admin alterar para RESOLVIDO, aparece em status=RESOLVIDO e sai de status=ABERTO (16 ms)
+    ✓ denúncia que voltou para ABERTO e denúncia nova aparecem juntas em status=ABERTO (17 ms)
+  AT-08 [RF06] Filtros de categoria, busca textual e paginação
+    ○ skipped filtro por categoria retorna apenas a categoria pedida
+    ○ skipped busca é case-insensitive e considera o campo local
+    ○ skipped pageSize=0 → HTTP 400 (valor-limite)
+    ○ skipped pageSize=1 → HTTP 200 (valor-limite)
+    ○ skipped pageSize=100 → HTTP 200 (valor-limite)
+    ○ skipped pageSize=101 → HTTP 400 (valor-limite)
+    ○ skipped ordenação padrão é da mais recente para a mais antiga
+    ○ skipped status inválido na query → 400
+  CT-012b [RF06/RF05] Testes acrescentados após a correção do status
+    ✓ API devolve o status sempre no formato do enum documentado (maiúsculas) (4 ms)
+    ✓ registro legado gravado em maiúsculas continua aparecendo no filtro (4 ms)
+    ✓ autor confirma resolução com status gravado como "RESOLVIDO" (4 ms)
+    ✓ autor confirma resolução com status gravado como "resolvido" (4 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 skipped, 7 passed, 15 total
+Snapshots:   0 total
+Time:        0.483 s, estimated 1 s
+Ran all test suites matching /tests\/integration\/listagem.test.js/i with tests matching "CT-012".

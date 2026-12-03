@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AlertaCidade — Denúncias Urbanas Colaborativas</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- fica fora de #app de propósito: um modal de câmera aberto (com stream de
+       vídeo ativo) não pode ser destruído por um re-render do app disparado
+       por outro motivo (ex.: o toast expirando). Ver comentário em ui.js/render(). -->
+  <div id="modal-root"></div>
+
+  <!-- ordem importa: camera.js e data.js não dependem um do outro,
+       mas ambos precisam existir antes de ui.js -->
+  <script src="js/camera.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/data.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(() => console.log('Service Worker registrado com sucesso'))
+        .catch(error => console.error('Falha ao registrar Service Worker:', error));
+    });
+  }
+</script>
+
+</body>
+</html>
